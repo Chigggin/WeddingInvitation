@@ -1,3 +1,7 @@
 name = "wedding-rsvp"
 main = "worker.js"
 compatibility_date = "2024-01-01"
+
+[[kv_namespaces]]
+binding = "RSVPS"
+id = "e398658ca2ac43229520ddb65463341b"
