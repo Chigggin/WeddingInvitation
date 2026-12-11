@@ -10,22 +10,34 @@
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div class="invitation">
-        <div class="ornament top-ornament">&#10053;</div>
+    <canvas id="petals-canvas"></canvas>
 
-        <p class="prelude">Together with their families</p>
+    <div class="envelope" id="envelope">
+        <div class="envelope-flap"></div>
+        <div class="envelope-body">
+            <p class="envelope-text">You are cordially invited</p>
+            <button class="envelope-btn" onclick="openEnvelope()">Open</button>
+        </div>
+    </div>
 
-        <h1 class="names">
-            <span class="name">Michelle</span>
+    <div class="invitation hidden" id="invitation">
+        <div class="watermark">囍</div>
+
+        <div class="ornament top-ornament reveal">&#10053;</div>
+
+        <p class="prelude reveal">Together with their families</p>
+
+        <h1 class="names reveal">
+            <span class="name shimmer">Michelle</span>
             <span class="ampersand">&amp;</span>
-            <span class="name">Daniel</span>
+            <span class="name shimmer">Daniel</span>
         </h1>
 
-        <p class="invite-line">Request the pleasure of your company<br>at their wedding celebration</p>
+        <p class="invite-line reveal">Request the pleasure of your company<br>at their wedding celebration</p>
 
-        <div class="divider">&#8226; &#8226; &#8226;</div>
+        <div class="divider reveal">&#8226; &#8226; &#8226;</div>
 
-        <div class="details">
+        <div class="details reveal">
             <p class="detail-item">
                 <span class="detail-label">Saturday, the Twenty-Ninth of May</span>
                 <span class="detail-value">Two Thousand and Twenty-Seven</span>
@@ -39,11 +51,11 @@
             </p>
         </div>
 
-        <div class="divider">&#8226; &#8226; &#8226;</div>
+        <div class="divider reveal">&#8226; &#8226; &#8226;</div>
 
-        <p class="rsvp-heading">Kindly Respond</p>
+        <p class="rsvp-heading reveal">Kindly Respond</p>
 
-        <div id="rsvp-form" class="rsvp-form">
+        <div id="rsvp-form" class="rsvp-form reveal">
             <input
                 type="text"
                 id="guest-name"
@@ -51,26 +63,97 @@
                 placeholder="Your Full Name"
                 autocomplete="name"
             />
-            <input
-                type="number"
-                id="guest-pax"
-                class="rsvp-input"
-                placeholder="Number of Guests (including yourself)"
-                min="1"
-                max="20"
-                value="1"
-            />
+            <p class="pax-label" id="pax-label">accompanied by</p>
+            <div class="pax-row">
+                <button class="pax-btn" onclick="adjustPax(-1)">−</button>
+                <span class="pax-display" id="pax-display">0</span>
+                <button class="pax-btn" onclick="adjustPax(1)">+</button>
+            </div>
+            <p class="pax-subtext" id="pax-subtext">additional guests</p>
             <button id="rsvp-btn" class="rsvp-btn" onclick="submitRSVP()">
                 Accept with Pleasure
             </button>
             <p id="rsvp-status" class="rsvp-status"></p>
         </div>
 
-        <div class="ornament bottom-ornament">&#10053;</div>
+        <div class="ornament bottom-ornament reveal">&#10053;</div>
     </div>
 
     <script>
         const WORKER_URL = "https://wedding-rsvp.dan-alnawaz93.workers.dev";
+        let paxCount = 0;
+
+        function adjustPax(delta) {
+            paxCount = Math.min(20, Math.max(0, paxCount + delta));
+            document.getElementById("pax-display").textContent = paxCount;
+            const subtext = document.getElementById("pax-subtext");
+            subtext.textContent = paxCount === 1 ? "additional guest" : "additional guests";
+        }
+
+        function openEnvelope() {
+            const envelope = document.getElementById("envelope");
+            const invitation = document.getElementById("invitation");
+            envelope.classList.add("opened");
+            setTimeout(() => {
+                envelope.style.display = "none";
+                invitation.classList.remove("hidden");
+                staggerReveal();
+            }, 800);
+        }
+
+        function staggerReveal() {
+            const reveals = document.querySelectorAll(".reveal");
+            reveals.forEach((el, i) => {
+                setTimeout(() => el.classList.add("visible"), i * 200);
+            });
+        }
+
+        function launchConfetti() {
+            const canvas = document.getElementById("petals-canvas");
+            const ctx = canvas.getContext("2d");
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const particles = [];
+            const colors = ["#c9b99a", "#8b7355", "#d4af37", "#e8d5b7", "#ff6b6b", "#ee5a24"];
+
+            for (let i = 0; i < 150; i++) {
+                particles.push({
+                    x: canvas.width / 2 + (Math.random() - 0.5) * 200,
+                    y: canvas.height / 2,
+                    vx: (Math.random() - 0.5) * 15,
+                    vy: (Math.random() - 1) * 15 - 5,
+                    size: Math.random() * 8 + 3,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rotation: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 10,
+                    life: 1
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let alive = false;
+                particles.forEach(p => {
+                    if (p.life <= 0) return;
+                    alive = true;
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.3;
+                    p.rotation += p.rotSpeed;
+                    p.life -= 0.008;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation * Math.PI / 180);
+                    ctx.globalAlpha = p.life;
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                    ctx.restore();
+                });
+                if (alive) requestAnimationFrame(animate);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            animate();
+        }
 
         const loadingMessages = [
             "Choping your seat with tissue packet...",
@@ -107,11 +190,10 @@
 
         async function submitRSVP() {
             const nameInput = document.getElementById("guest-name");
-            const paxInput  = document.getElementById("guest-pax");
             const status    = document.getElementById("rsvp-status");
             const btn       = document.getElementById("rsvp-btn");
             const name      = nameInput.value.trim();
-            const pax       = parseInt(paxInput.value) || 1;
+            const pax       = paxCount + 1;
 
             if (!name) {
                 status.textContent = "Please enter your name.";
@@ -143,11 +225,12 @@
                 clearInterval(msgInterval);
                 if (!res.ok) throw new Error("Failed");
 
+                launchConfetti();
                 status.textContent = "Thank you! Your RSVP has been received.";
                 status.className   = "rsvp-status success";
                 btn.textContent    = "RSVP Received ✓";
                 nameInput.disabled = true;
-                paxInput.disabled  = true;
+                document.querySelectorAll(".pax-btn").forEach(b => b.disabled = true);
 
             } catch (err) {
                 clearInterval(msgInterval);
@@ -162,6 +245,60 @@
         document.getElementById("guest-name").addEventListener("keydown", (e) => {
             if (e.key === "Enter") submitRSVP();
         });
+
+        // Floating petals background
+        (function initPetals() {
+            const canvas = document.getElementById("petals-canvas");
+            const ctx = canvas.getContext("2d");
+            let petals = [];
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener("resize", resize);
+
+            for (let i = 0; i < 25; i++) {
+                petals.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 6 + 3,
+                    speedY: Math.random() * 0.5 + 0.2,
+                    speedX: (Math.random() - 0.5) * 0.3,
+                    rotation: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 1,
+                    opacity: Math.random() * 0.3 + 0.1
+                });
+            }
+
+            function drawPetal(p) {
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rotation * Math.PI / 180);
+                ctx.globalAlpha = p.opacity;
+                ctx.fillStyle = "#d4af37";
+                ctx.beginPath();
+                ctx.ellipse(0, 0, p.size, p.size * 0.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function animatePetals() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                petals.forEach(p => {
+                    p.y += p.speedY;
+                    p.x += p.speedX;
+                    p.rotation += p.rotSpeed;
+                    if (p.y > canvas.height + 10) {
+                        p.y = -10;
+                        p.x = Math.random() * canvas.width;
+                    }
+                    drawPetal(p);
+                });
+                requestAnimationFrame(animatePetals);
+            }
+            animatePetals();
+        })();
     </script>
 </body>
 </html>

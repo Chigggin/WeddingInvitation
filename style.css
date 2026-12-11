@@ -12,8 +12,101 @@ body {
     background: linear-gradient(135deg, #fdf6ee 0%, #f5ebe0 50%, #edded0 100%);
     font-family: 'Montserrat', sans-serif;
     padding: 2rem 1rem;
+    overflow-x: hidden;
 }
 
+/* Floating petals canvas */
+#petals-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10;
+}
+
+/* ---- Envelope ---- */
+.envelope {
+    width: 340px;
+    height: 240px;
+    position: relative;
+    perspective: 800px;
+    cursor: default;
+    z-index: 2;
+}
+
+.envelope-body {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(145deg, #f5e6d0, #ede0cc);
+    border: 1px solid #d4c5a9;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 40px rgba(139, 109, 75, 0.15);
+    position: relative;
+    z-index: 1;
+}
+
+.envelope-flap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 50%;
+    background: linear-gradient(180deg, #e8d8c0, #f0e2ce);
+    border: 1px solid #d4c5a9;
+    border-radius: 4px 4px 0 0;
+    transform-origin: top center;
+    z-index: 2;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transition: transform 0.8s ease;
+}
+
+.envelope.opened .envelope-flap {
+    transform: rotateX(180deg);
+}
+
+.envelope.opened .envelope-body {
+    animation: envelopeFade 0.5s 0.5s forwards;
+}
+
+@keyframes envelopeFade {
+    to { opacity: 0; transform: scale(0.9); }
+}
+
+.envelope-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem;
+    font-style: italic;
+    color: #8b7355;
+    margin-bottom: 1.2rem;
+}
+
+.envelope-btn {
+    padding: 0.6rem 2.5rem;
+    border: 1px solid #8b7355;
+    border-radius: 3px;
+    background: transparent;
+    color: #8b7355;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.envelope-btn:hover {
+    background: #8b7355;
+    color: #fffdf9;
+}
+
+/* ---- Invitation Card ---- */
 .invitation {
     max-width: 600px;
     width: 100%;
@@ -26,6 +119,12 @@ body {
         0 4px 30px rgba(139, 109, 75, 0.08),
         0 1px 3px rgba(139, 109, 75, 0.05);
     position: relative;
+    overflow: hidden;
+    z-index: 2;
+}
+
+.invitation.hidden {
+    display: none;
 }
 
 .invitation::before,
@@ -47,11 +146,44 @@ body {
 .invitation::before { top: 1.2rem; }
 .invitation::after  { bottom: 1.2rem; }
 
+/* Double happiness watermark */
+.watermark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 18rem;
+    color: rgba(201, 185, 154, 0.04);
+    pointer-events: none;
+    z-index: 0;
+    line-height: 1;
+}
+
+/* ---- Staggered reveal ---- */
+.reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* ---- Ornaments ---- */
 .ornament {
     color: #c9b99a;
     font-size: 1.4rem;
     letter-spacing: 0.3em;
     line-height: 1;
+    animation: slowSpin 20s linear infinite;
+    display: inline-block;
+}
+
+@keyframes slowSpin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
 }
 
 .top-ornament    { margin-bottom: 2rem; }
@@ -67,6 +199,7 @@ body {
     margin-bottom: 1.5rem;
 }
 
+/* ---- Gold shimmer names ---- */
 .names {
     font-family: 'Cormorant Garamond', serif;
     font-weight: 300;
@@ -78,6 +211,27 @@ body {
 .names .name {
     display: block;
     font-size: 3rem;
+}
+
+.shimmer {
+    background: linear-gradient(
+        90deg,
+        #3d3225 0%,
+        #3d3225 35%,
+        #d4af37 50%,
+        #3d3225 65%,
+        #3d3225 100%
+    );
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmerGold 4s ease-in-out infinite;
+}
+
+@keyframes shimmerGold {
+    0%, 100% { background-position: 100% 0; }
+    50%      { background-position: -100% 0; }
 }
 
 .names .ampersand {
@@ -159,7 +313,7 @@ body {
     letter-spacing: 0.05em;
     outline: none;
     transition: border-color 0.3s;
-    margin-bottom: 1rem;
+    margin-bottom: 0.8rem;
 }
 
 .rsvp-input:focus {
@@ -175,6 +329,69 @@ body {
     cursor: not-allowed;
 }
 
+/* Pax selector */
+.pax-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    font-style: italic;
+    color: #8b7355;
+    margin: 0.5rem 0 0.4rem;
+}
+
+.pax-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.2rem;
+    margin-bottom: 0.3rem;
+}
+
+.pax-btn {
+    width: 36px;
+    height: 36px;
+    border: 1px solid #c9b99a;
+    border-radius: 50%;
+    background: transparent;
+    color: #8b7355;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+.pax-btn:hover:not(:disabled) {
+    background: #8b7355;
+    color: #fffdf9;
+}
+
+.pax-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.pax-display {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 600;
+    color: #3d3225;
+    min-width: 2rem;
+    text-align: center;
+}
+
+.pax-subtext {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 300;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #b0a28e;
+    margin-bottom: 1.2rem;
+}
+
+/* ---- RSVP Button ---- */
 .rsvp-btn {
     width: 100%;
     padding: 0.8rem 2rem;
@@ -189,11 +406,32 @@ body {
     text-transform: uppercase;
     cursor: pointer;
     transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.rsvp-btn::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: radial-gradient(circle, rgba(212, 175, 55, 0.3), transparent);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.6s ease, height 0.6s ease;
+}
+
+.rsvp-btn:hover:not(:disabled)::after {
+    width: 300px;
+    height: 300px;
 }
 
 .rsvp-btn:hover:not(:disabled) {
     background: #8b7355;
     color: #fffdf9;
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
 }
 
 .rsvp-btn:disabled {
@@ -201,6 +439,7 @@ body {
     cursor: not-allowed;
 }
 
+/* ---- RSVP Status ---- */
 .rsvp-status {
     margin-top: 1rem;
     font-family: 'Cormorant Garamond', serif;
@@ -223,6 +462,7 @@ body {
     100% { opacity: 0; }
 }
 
+/* ---- Mobile ---- */
 @media (max-width: 480px) {
     .invitation {
         padding: 2.5rem 1.5rem;
@@ -234,5 +474,14 @@ body {
 
     .names .ampersand {
         font-size: 1.4rem;
+    }
+
+    .watermark {
+        font-size: 10rem;
+    }
+
+    .envelope {
+        width: 280px;
+        height: 200px;
     }
 }
