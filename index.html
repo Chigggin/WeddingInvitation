@@ -63,6 +63,23 @@
     <script>
         const WORKER_URL = "https://wedding-rsvp.dan-alnawaz93.workers.dev";
 
+        const loadingMessages = [
+            "Polishing the silverware...",
+            "Adding you to the VIP list...",
+            "Reserving your seat at the cool table...",
+            "Notifying the kitchen staff...",
+            "Ironing the tablecloth...",
+            "Rehearsing the seating chart...",
+            "Confirming with the wedding planner...",
+            "Folding your napkin into a swan...",
+            "Taste-testing the cake one more time...",
+            "Picking the finest champagne glass for you...",
+            "Updating the guest book in calligraphy...",
+            "Warming up the dance floor...",
+            "Fluffing the flower arrangements...",
+            "Briefing the DJ on your song requests...",
+        ];
+
         async function submitRSVP() {
             const nameInput = document.getElementById("guest-name");
             const status    = document.getElementById("rsvp-status");
@@ -77,7 +94,14 @@
 
             btn.disabled    = true;
             btn.textContent = "Sending...";
-            status.textContent = "";
+            status.className = "rsvp-status loading";
+
+            let msgIndex = Math.floor(Math.random() * loadingMessages.length);
+            status.textContent = loadingMessages[msgIndex];
+            const msgInterval = setInterval(() => {
+                msgIndex = (msgIndex + 1) % loadingMessages.length;
+                status.textContent = loadingMessages[msgIndex];
+            }, 2000);
 
             try {
                 const res = await fetch(WORKER_URL, {
@@ -86,6 +110,7 @@
                     body: JSON.stringify({ name })
                 });
 
+                clearInterval(msgInterval);
                 if (!res.ok) throw new Error("Failed");
 
                 status.textContent = "Thank you! Your RSVP has been received.";
@@ -94,6 +119,7 @@
                 nameInput.disabled = true;
 
             } catch (err) {
+                clearInterval(msgInterval);
                 console.error(err);
                 status.textContent = "Something went wrong. Please try again.";
                 status.className   = "rsvp-status error";

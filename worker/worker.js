@@ -24,37 +24,47 @@ export default {
       const token = env.HF_TOKEN;
 
       let existing = "";
-      const getUrl = `https://huggingface.co/api/datasets/${HF_REPO}/raw/main/${HF_FILE}`;
+      const getUrl = `https://huggingface.co/datasets/${HF_REPO}/resolve/main/${HF_FILE}`;
       const getRes = await fetch(getUrl, {
-        headers: { Authorization: `Bearer ${token}` }
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Cache-Control": "no-cache"
+        }
       });
+      const getStatus = getRes.status;
       if (getRes.ok) {
         existing = await getRes.text();
       }
 
       const timestamp = new Date().toISOString();
-      const updated = existing + `${sanitized} — ${timestamp}\n`;
+      const updated = (existing ? existing.trimEnd() + "\n" : "") + `${sanitized} — ${timestamp}\n`;
 
-      const blob = new Blob([updated], { type: "text/plain" });
-      const form = new FormData();
-      form.append("file", blob, HF_FILE);
-
-      const uploadUrl = `https://huggingface.co/api/datasets/${HF_REPO}/upload/main/${HF_FILE}`;
-      const putRes = await fetch(uploadUrl, {
+      const commitUrl = `https://huggingface.co/api/datasets/${HF_REPO}/commit/main`;
+      const putRes = await fetch(commitUrl, {
         method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
-        body: form
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          summary: `RSVP: ${sanitized}`,
+          files: [{
+            path: HF_FILE,
+            content: updated,
+            encoding: "utf-8"
+          }]
+        })
       });
 
       if (!putRes.ok) {
-        const err = await putRes.text();
-        return new Response(JSON.stringify({ error: "Upload failed" }), {
+        const errBody = await putRes.text();
+        return new Response(JSON.stringify({ error: "Upload failed", status: putRes.status, detail: errBody }), {
           status: 502,
           headers: { "Content-Type": "application/json", ...corsHeaders(request) }
         });
       }
 
-      return new Response(JSON.stringify({ ok: true }), {
+      return new Response(JSON.stringify({ ok: true, debug: { getStatus, existingLength: existing.length, updatedLength: updated.length } }), {
         headers: { "Content-Type": "application/json", ...corsHeaders(request) }
       });
 
