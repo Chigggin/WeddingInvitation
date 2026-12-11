@@ -97,7 +97,10 @@
             setTimeout(() => {
                 envelope.style.display = "none";
                 invitation.classList.remove("hidden");
-                staggerReveal();
+                requestAnimationFrame(() => {
+                    invitation.classList.add("visible");
+                    staggerReveal();
+                });
             }, 1300);
         }
 
