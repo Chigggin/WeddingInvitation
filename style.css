@@ -168,7 +168,7 @@ body {
     left: 50%;
     transform: translate(-50%, -50%);
     font-size: 18rem;
-    color: rgba(201, 185, 154, 0.04);
+    color: rgba(201, 185, 154, 0.5);
     pointer-events: none;
     z-index: 0;
     line-height: 1;
