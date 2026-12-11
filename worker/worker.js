@@ -12,7 +12,7 @@ export default {
     }
 
     try {
-      const { name } = await request.json();
+      const { name, pax } = await request.json();
       if (!name || typeof name !== "string" || name.trim().length === 0) {
         return new Response(JSON.stringify({ error: "Name required" }), {
           status: 400,
@@ -21,6 +21,7 @@ export default {
       }
 
       const sanitized = name.trim().slice(0, 200);
+      const guestCount = Math.min(Math.max(parseInt(pax) || 1, 1), 20);
       const token = env.HF_TOKEN;
 
       let existing = "";
@@ -37,7 +38,7 @@ export default {
       }
 
       const timestamp = new Date().toISOString();
-      const updated = (existing ? existing.trimEnd() + "\n" : "") + `${sanitized} — ${timestamp}\n`;
+      const updated = (existing ? existing.trimEnd() + "\n" : "") + `${sanitized} — Pax: ${guestCount} — ${timestamp}\n`;
 
       const commitUrl = `https://huggingface.co/api/datasets/${HF_REPO}/commit/main`;
       const putRes = await fetch(commitUrl, {

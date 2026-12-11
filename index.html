@@ -51,6 +51,15 @@
                 placeholder="Your Full Name"
                 autocomplete="name"
             />
+            <input
+                type="number"
+                id="guest-pax"
+                class="rsvp-input"
+                placeholder="Number of Guests (including yourself)"
+                min="1"
+                max="20"
+                value="1"
+            />
             <button id="rsvp-btn" class="rsvp-btn" onclick="submitRSVP()">
                 Accept with Pleasure
             </button>
@@ -98,9 +107,11 @@
 
         async function submitRSVP() {
             const nameInput = document.getElementById("guest-name");
+            const paxInput  = document.getElementById("guest-pax");
             const status    = document.getElementById("rsvp-status");
             const btn       = document.getElementById("rsvp-btn");
             const name      = nameInput.value.trim();
+            const pax       = parseInt(paxInput.value) || 1;
 
             if (!name) {
                 status.textContent = "Please enter your name.";
@@ -126,7 +137,7 @@
                 const res = await fetch(WORKER_URL, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ name })
+                    body: JSON.stringify({ name, pax })
                 });
 
                 clearInterval(msgInterval);
@@ -136,6 +147,7 @@
                 status.className   = "rsvp-status success";
                 btn.textContent    = "RSVP Received ✓";
                 nameInput.disabled = true;
+                paxInput.disabled  = true;
 
             } catch (err) {
                 clearInterval(msgInterval);
