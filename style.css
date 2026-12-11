@@ -9,6 +9,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-direction: column;
     background: linear-gradient(135deg, #fdf6ee 0%, #f5ebe0 50%, #edded0 100%);
     font-family: 'Montserrat', sans-serif;
     padding: 2rem 1rem;
@@ -70,8 +71,8 @@ body {
     transform: rotateX(180deg);
 }
 
-.envelope.opened .envelope-body {
-    animation: envelopeFade 0.5s 0.5s forwards;
+.envelope.opened {
+    animation: envelopeFade 0.6s 0.6s forwards;
 }
 
 @keyframes envelopeFade {
@@ -124,7 +125,7 @@ body {
 }
 
 .invitation.hidden {
-    display: none;
+    display: none !important;
 }
 
 .invitation::before,
