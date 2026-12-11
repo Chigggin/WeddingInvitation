@@ -80,6 +80,20 @@
             "Folding your napkin into a dragon...",
             "Saving you the last piece of kueh lapis...",
             "Updating the guest book in calligraphy...",
+            "Asking ah ma for blessing...",
+            "Counting the longevity noodles...",
+            "Topping up the chrysanthemum tea...",
+            "Making sure got enough tables for mahjong later...",
+            "Printing your name on the door gift...",
+            "Testing the double happiness banner...",
+            "Checking if the lo hei is tossed high enough...",
+            "Alerting the roast meat uncle...",
+            "Reserving your parking lot at the void deck...",
+            "Coordinating with the dragon dance troupe...",
+            "Ensuring the 龙凤 candles are lit...",
+            "Whispering your name to the koi fish pond...",
+            "Stacking the wedding biscuit tins...",
+            "Tuning the erhu for your grand entrance...",
         ];
 
         async function submitRSVP() {
@@ -103,7 +117,10 @@
             const msgInterval = setInterval(() => {
                 msgIndex = (msgIndex + 1) % loadingMessages.length;
                 status.textContent = loadingMessages[msgIndex];
-            }, 2000);
+                status.style.animation = "none";
+                status.offsetHeight;
+                status.style.animation = "";
+            }, 3500);
 
             try {
                 const res = await fetch(WORKER_URL, {

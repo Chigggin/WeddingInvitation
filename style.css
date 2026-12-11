@@ -211,6 +211,17 @@ body {
 
 .rsvp-status.success { color: #6b8f5e; }
 .rsvp-status.error   { color: #a0522d; }
+.rsvp-status.loading {
+    color: #8b7355;
+    animation: fadeInOut 3.5s ease-in-out infinite;
+}
+
+@keyframes fadeInOut {
+    0%   { opacity: 0; }
+    15%  { opacity: 1; }
+    85%  { opacity: 1; }
+    100% { opacity: 0; }
+}
 
 @media (max-width: 480px) {
     .invitation {
