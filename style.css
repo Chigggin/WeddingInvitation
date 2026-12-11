@@ -1,0 +1,227 @@
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #fdf6ee 0%, #f5ebe0 50%, #edded0 100%);
+    font-family: 'Montserrat', sans-serif;
+    padding: 2rem 1rem;
+}
+
+.invitation {
+    max-width: 600px;
+    width: 100%;
+    background: #fffdf9;
+    border: 1px solid #e0d5c7;
+    border-radius: 4px;
+    padding: 3.5rem 3rem;
+    text-align: center;
+    box-shadow:
+        0 4px 30px rgba(139, 109, 75, 0.08),
+        0 1px 3px rgba(139, 109, 75, 0.05);
+    position: relative;
+}
+
+.invitation::before,
+.invitation::after {
+    content: '';
+    position: absolute;
+    left: 1.5rem;
+    right: 1.5rem;
+    height: 1px;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #c9b99a 20%,
+        #c9b99a 80%,
+        transparent
+    );
+}
+
+.invitation::before { top: 1.2rem; }
+.invitation::after  { bottom: 1.2rem; }
+
+.ornament {
+    color: #c9b99a;
+    font-size: 1.4rem;
+    letter-spacing: 0.3em;
+    line-height: 1;
+}
+
+.top-ornament    { margin-bottom: 2rem; }
+.bottom-ornament { margin-top: 2rem; }
+
+.prelude {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    font-size: 0.8rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: #8b7355;
+    margin-bottom: 1.5rem;
+}
+
+.names {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    color: #3d3225;
+    margin-bottom: 1.5rem;
+    line-height: 1.2;
+}
+
+.names .name {
+    display: block;
+    font-size: 3rem;
+}
+
+.names .ampersand {
+    display: block;
+    font-style: italic;
+    font-size: 1.8rem;
+    color: #c9b99a;
+    margin: 0.3rem 0;
+}
+
+.invite-line {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.15rem;
+    font-weight: 400;
+    font-style: italic;
+    color: #6b5d4f;
+    line-height: 1.8;
+    margin-bottom: 1.5rem;
+}
+
+.divider {
+    color: #c9b99a;
+    font-size: 0.6rem;
+    letter-spacing: 0.8em;
+    margin: 1.5rem 0;
+}
+
+.details {
+    margin: 0.5rem 0;
+}
+
+.detail-item {
+    margin-bottom: 0.8rem;
+}
+
+.detail-label {
+    display: block;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    font-size: 0.82rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #3d3225;
+}
+
+.detail-value {
+    display: block;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    color: #8b7355;
+    margin-top: 0.15rem;
+}
+
+.rsvp-heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 300;
+    font-style: italic;
+    color: #8b7355;
+    margin-bottom: 1.2rem;
+}
+
+.rsvp-form {
+    max-width: 340px;
+    margin: 0 auto;
+}
+
+.rsvp-input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid #ddd3c5;
+    border-radius: 3px;
+    background: #fffdf9;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 300;
+    color: #3d3225;
+    text-align: center;
+    letter-spacing: 0.05em;
+    outline: none;
+    transition: border-color 0.3s;
+    margin-bottom: 1rem;
+}
+
+.rsvp-input:focus {
+    border-color: #c9b99a;
+}
+
+.rsvp-input::placeholder {
+    color: #c0b5a4;
+}
+
+.rsvp-input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.rsvp-btn {
+    width: 100%;
+    padding: 0.8rem 2rem;
+    border: 1px solid #8b7355;
+    border-radius: 3px;
+    background: transparent;
+    color: #8b7355;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400;
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.rsvp-btn:hover:not(:disabled) {
+    background: #8b7355;
+    color: #fffdf9;
+}
+
+.rsvp-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.rsvp-status {
+    margin-top: 1rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    font-style: italic;
+    min-height: 1.4em;
+}
+
+.rsvp-status.success { color: #6b8f5e; }
+.rsvp-status.error   { color: #a0522d; }
+
+@media (max-width: 480px) {
+    .invitation {
+        padding: 2.5rem 1.5rem;
+    }
+
+    .names .name {
+        font-size: 2.2rem;
+    }
+
+    .names .ampersand {
+        font-size: 1.4rem;
+    }
+}

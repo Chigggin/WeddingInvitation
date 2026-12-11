@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wedding Invitation</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="invitation">
+        <div class="ornament top-ornament">&#10053;</div>
+
+        <p class="prelude">Together with their families</p>
+
+        <h1 class="names">
+            <span class="name">Alexandra</span>
+            <span class="ampersand">&amp;</span>
+            <span class="name">Benjamin</span>
+        </h1>
+
+        <p class="invite-line">Request the pleasure of your company<br>at their wedding celebration</p>
+
+        <div class="divider">&#8226; &#8226; &#8226;</div>
+
+        <div class="details">
+            <p class="detail-item">
+                <span class="detail-label">Saturday, the Fourteenth of June</span>
+                <span class="detail-value">Two Thousand and Twenty-Five</span>
+            </p>
+            <p class="detail-item">
+                <span class="detail-label">At Half Past Four in the Afternoon</span>
+            </p>
+            <p class="detail-item">
+                <span class="detail-label">The Grand Garden Estate</span>
+                <span class="detail-value">123 Rose Lane, Napa Valley, CA</span>
+            </p>
+        </div>
+
+        <div class="divider">&#8226; &#8226; &#8226;</div>
+
+        <p class="rsvp-heading">Kindly Respond</p>
+
+        <div id="rsvp-form" class="rsvp-form">
+            <input
+                type="text"
+                id="guest-name"
+                class="rsvp-input"
+                placeholder="Your Full Name"
+                autocomplete="name"
+            />
+            <button id="rsvp-btn" class="rsvp-btn" onclick="submitRSVP()">
+                Accept with Pleasure
+            </button>
+            <p id="rsvp-status" class="rsvp-status"></p>
+        </div>
+
+        <div class="ornament bottom-ornament">&#10053;</div>
+    </div>
+
+    <script>
+        const _k = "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";
+        const HF_REPO  = "chigginrice/weddingrsvps";
+        const HF_FILE  = "rsvps.txt";
+
+        async function submitRSVP() {
+            const nameInput = document.getElementById("guest-name");
+            const status    = document.getElementById("rsvp-status");
+            const btn       = document.getElementById("rsvp-btn");
+            const name      = nameInput.value.trim();
+
+            if (!name) {
+                status.textContent = "Please enter your name.";
+                status.className   = "rsvp-status error";
+                return;
+            }
+
+            btn.disabled    = true;
+            btn.textContent = "Sending...";
+            status.textContent = "";
+
+            try {
+                let existing = "";
+                const getUrl = `https://huggingface.co/api/datasets/${HF_REPO}/raw/main/${HF_FILE}`;
+                const getRes = await fetch(getUrl, {
+                    headers: { Authorization: `Bearer ${_k}` }
+                });
+                if (getRes.ok) {
+                    existing = await getRes.text();
+                }
+
+                const timestamp = new Date().toISOString();
+                const updated   = existing + `${name} — ${timestamp}\n`;
+
+                const uploadUrl = `https://huggingface.co/api/datasets/${HF_REPO}/upload/main/${HF_FILE}`;
+                const blob      = new Blob([updated], { type: "text/plain" });
+                const form      = new FormData();
+                form.append("file", blob, HF_FILE);
+
+                const putRes = await fetch(uploadUrl, {
+                    method: "POST",
+                    headers: { Authorization: `Bearer ${_k}` },
+                    body: form
+                });
+
+                if (!putRes.ok) {
+                    throw new Error(`Upload failed (${putRes.status})`);
+                }
+
+                status.textContent = "Thank you! Your RSVP has been received.";
+                status.className   = "rsvp-status success";
+                btn.textContent    = "RSVP Received ✓";
+                nameInput.disabled = true;
+
+            } catch (err) {
+                console.error(err);
+                status.textContent = "Something went wrong. Please try again.";
+                status.className   = "rsvp-status error";
+                btn.disabled       = false;
+                btn.textContent    = "Accept with Pleasure";
+            }
+        }
+
+        document.getElementById("guest-name").addEventListener("keydown", (e) => {
+            if (e.key === "Enter") submitRSVP();
+        });
+    </script>
+</body>
+</html>
