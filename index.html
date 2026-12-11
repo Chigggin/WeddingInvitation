@@ -61,9 +61,7 @@
     </div>
 
     <script>
-        const _k = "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";
-        const HF_REPO  = "chigginrice/weddingrsvps";
-        const HF_FILE  = "rsvps.txt";
+        const WORKER_URL = "PASTE_YOUR_WORKER_URL_HERE";
 
         async function submitRSVP() {
             const nameInput = document.getElementById("guest-name");
@@ -82,32 +80,13 @@
             status.textContent = "";
 
             try {
-                let existing = "";
-                const getUrl = `https://huggingface.co/api/datasets/${HF_REPO}/raw/main/${HF_FILE}`;
-                const getRes = await fetch(getUrl, {
-                    headers: { Authorization: `Bearer ${_k}` }
-                });
-                if (getRes.ok) {
-                    existing = await getRes.text();
-                }
-
-                const timestamp = new Date().toISOString();
-                const updated   = existing + `${name} — ${timestamp}\n`;
-
-                const uploadUrl = `https://huggingface.co/api/datasets/${HF_REPO}/upload/main/${HF_FILE}`;
-                const blob      = new Blob([updated], { type: "text/plain" });
-                const form      = new FormData();
-                form.append("file", blob, HF_FILE);
-
-                const putRes = await fetch(uploadUrl, {
+                const res = await fetch(WORKER_URL, {
                     method: "POST",
-                    headers: { Authorization: `Bearer ${_k}` },
-                    body: form
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name })
                 });
 
-                if (!putRes.ok) {
-                    throw new Error(`Upload failed (${putRes.status})`);
-                }
+                if (!res.ok) throw new Error("Failed");
 
                 status.textContent = "Thank you! Your RSVP has been received.";
                 status.className   = "rsvp-status success";
