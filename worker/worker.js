@@ -35,7 +35,10 @@ export default {
       });
       await env.RSVPS.put("all", JSON.stringify(existing));
 
-      return new Response(JSON.stringify({ ok: true }), {
+      const totalPax = existing.reduce((sum, r) => sum + r.pax, 0);
+      await env.RSVPS.put("total_pax", String(totalPax));
+
+      return new Response(JSON.stringify({ ok: true, totalPax }), {
         headers: { "Content-Type": "application/json", ...corsHeaders() }
       });
 
