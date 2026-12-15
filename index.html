@@ -299,7 +299,7 @@
                     const t = easeInOut((frame - pickupFrame) / (flyAwayEnd - pickupFrame));
                     const bx = bezier(outP0x, outP1x, outP2x, outP3x, t);
                     const by = bezier(outP0y, outP1y, outP2y, outP3y, t);
-                    drawPixelCockatiel(ctx, bx, by, scale, false, wingFrame);
+                    drawPixelCockatiel(ctx, bx, by, scale, true, wingFrame);
                     drawLetter(ctx, bx, by + 12 * scale, scale * 0.5);
                 }
 
