@@ -217,6 +217,11 @@
             ctx.restore();
         }
 
+        function bezier(p0, p1, p2, p3, t) {
+            const u = 1 - t;
+            return u*u*u*p0 + 3*u*u*t*p1 + 3*u*t*t*p2 + t*t*t*p3;
+        }
+
         function launchBirdAnimation() {
             const canvas = document.getElementById("petals-canvas");
             const ctx = canvas.getContext("2d");
@@ -228,17 +233,29 @@
             const letterStartX = btnRect.left + btnRect.width / 2;
             const letterStartY = btnRect.top;
 
-            const scale = 3;
+            const scale = 6;
             let frame = 0;
-            const totalFrames = 240;
+            const totalFrames = 480;
 
-            const letterPopEnd = 40;
-            const birdArriveFrame = 90;
-            const pickupFrame = 100;
-            const flyAwayEnd = 240;
+            const letterPopEnd = 80;
+            const birdArriveFrame = 200;
+            const pickupFrame = 240;
+            const flyAwayEnd = 480;
 
             const meetX = letterStartX;
-            const meetY = letterStartY - 80;
+            const meetY = letterStartY - 120;
+
+            // Fly-in bezier: top-right → swoop down → up to meet point
+            const inP0x = canvas.width + 80, inP0y = -80;
+            const inP1x = canvas.width * 0.7, inP1y = canvas.height * 0.6;
+            const inP2x = meetX - 150,        inP2y = canvas.height * 0.4;
+            const inP3x = meetX,               inP3y = meetY - 20;
+
+            // Fly-out bezier: meet point → swoop down → top-left
+            const outP0x = meetX,     outP0y = meetY - 20;
+            const outP1x = meetX + 100, outP1y = canvas.height * 0.3;
+            const outP2x = canvas.width * 0.2, outP2y = canvas.height * 0.5;
+            const outP3x = -120,      outP3y = -80;
 
             function easeInOut(t) {
                 return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
@@ -248,46 +265,42 @@
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
                 frame++;
 
-                const wingFrame = Math.floor(frame / 5) % 3;
+                const wingFrame = Math.floor(frame / 8) % 3;
 
                 // Letter pops up from button
                 if (frame <= pickupFrame) {
                     let letterY;
                     if (frame <= letterPopEnd) {
                         const t = easeInOut(frame / letterPopEnd);
-                        letterY = letterStartY - t * 80;
+                        letterY = letterStartY - t * 120;
                     } else {
                         letterY = meetY;
                     }
-                    drawLetter(ctx, meetX, letterY, scale * 0.6);
+                    drawLetter(ctx, meetX, letterY, scale * 0.5);
                 }
 
-                // Bird flies in from top-right in arc
+                // Bird flies in from top-right in smooth bezier arc
                 if (frame <= birdArriveFrame) {
                     const t = easeInOut(Math.min(frame / birdArriveFrame, 1));
-                    const startX = canvas.width + 50;
-                    const startY = -50;
-                    const bx = startX + (meetX - startX) * t;
-                    const by = startY + (meetY - startY) * t - Math.sin(t * Math.PI) * 120;
+                    const bx = bezier(inP0x, inP1x, inP2x, inP3x, t);
+                    const by = bezier(inP0y, inP1y, inP2y, inP3y, t);
                     drawPixelCockatiel(ctx, bx, by, scale, true, wingFrame);
                 }
 
                 // Bird hovers at letter, picks it up
                 if (frame > birdArriveFrame && frame <= pickupFrame) {
-                    const bobble = Math.sin(frame * 0.3) * 3;
-                    drawPixelCockatiel(ctx, meetX, meetY + bobble - 20, scale, true, wingFrame);
-                    drawLetter(ctx, meetX, meetY, scale * 0.6);
+                    const bobble = Math.sin(frame * 0.2) * 4;
+                    drawPixelCockatiel(ctx, meetX, meetY + bobble - 25, scale, true, wingFrame);
+                    drawLetter(ctx, meetX, meetY, scale * 0.5);
                 }
 
                 // Bird flies away with letter to top-left
                 if (frame > pickupFrame && frame <= flyAwayEnd) {
                     const t = easeInOut((frame - pickupFrame) / (flyAwayEnd - pickupFrame));
-                    const endX = -100;
-                    const endY = -100;
-                    const bx = meetX + (endX - meetX) * t;
-                    const by = meetY + (endY - meetY) * t - Math.sin(t * Math.PI) * 150;
+                    const bx = bezier(outP0x, outP1x, outP2x, outP3x, t);
+                    const by = bezier(outP0y, outP1y, outP2y, outP3y, t);
                     drawPixelCockatiel(ctx, bx, by, scale, false, wingFrame);
-                    drawLetter(ctx, bx, by + 15 * scale, scale * 0.6);
+                    drawLetter(ctx, bx, by + 12 * scale, scale * 0.5);
                 }
 
                 if (frame < totalFrames) {
