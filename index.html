@@ -408,7 +408,7 @@
         }
 
         document.getElementById("guest-name").addEventListener("keydown", (e) => {
-            if (e.key === "Enter") submitRSVP();
+            if (e.key === "Enter") e.preventDefault();
         });
 
         // Floating petals background
