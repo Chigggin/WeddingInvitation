@@ -17,7 +17,8 @@ body {
 }
 
 /* Floating petals canvas */
-#petals-canvas {
+#petals-canvas,
+#bird-canvas {
     position: fixed;
     top: 0;
     left: 0;
@@ -25,6 +26,10 @@ body {
     height: 100%;
     pointer-events: none;
     z-index: 10;
+}
+
+#bird-canvas {
+    z-index: 11;
 }
 
 /* ---- Envelope ---- */
