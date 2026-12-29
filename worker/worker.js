@@ -68,37 +68,84 @@ export default {
 };
 
 async function handleWhatsAppLinks(request, env) {
-  const auth = request.headers.get("Authorization");
-  if (auth !== `Bearer ${env.SEND_SECRET}`) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), {
-      status: 401,
-      headers: { "Content-Type": "application/json", ...corsHeaders() }
-    });
+  const url = new URL(request.url);
+  const auth = request.headers.get("Authorization") || url.searchParams.get("token");
+  if (auth !== env.SEND_SECRET && auth !== `Bearer ${env.SEND_SECRET}`) {
+    return new Response("Unauthorized", { status: 401, headers: corsHeaders() });
   }
 
   const rsvps = await env.RSVPS.get("all", { type: "json" }) || [];
-  if (rsvps.length === 0) {
-    return new Response(JSON.stringify({ error: "No RSVPs found" }), {
-      status: 404,
-      headers: { "Content-Type": "application/json", ...corsHeaders() }
+  const guests = rsvps.filter(g => g.phone).map(g => {
+    const num = g.phone.replace(/^\+/, "");
+    return { name: g.name, phone: g.phone, num, message: itineraryMessage(g.name) };
+  });
+
+  if (url.searchParams.get("format") === "html") {
+    return new Response(sendPage(guests), {
+      headers: { "Content-Type": "text/html;charset=utf-8", ...corsHeaders() }
     });
   }
 
-  const links = rsvps
-    .filter(g => g.phone)
-    .map(g => {
-      const num = g.phone.replace(/^\+/, "");
-      const msg = encodeURIComponent(itineraryMessage(g.name));
-      return {
-        name: g.name,
-        phone: g.phone,
-        link: `https://wa.me/${num}?text=${msg}`
-      };
-    });
-
-  return new Response(JSON.stringify({ count: links.length, links }), {
+  return new Response(JSON.stringify({ count: guests.length, guests }), {
     headers: { "Content-Type": "application/json", ...corsHeaders() }
   });
+}
+
+function sendPage(guests) {
+  const rows = guests.map((g, i) => `
+    <div class="card">
+      <div class="guest-info">
+        <strong>${esc(g.name)}</strong>
+        <span class="phone">+${esc(g.num)}</span>
+      </div>
+      <div class="actions">
+        <button onclick="copyMsg(${i})" id="copy-${i}">Copy Message</button>
+        <a href="https://wa.me/${esc(g.num)}" target="_blank" rel="noopener">Open Chat</a>
+      </div>
+      <textarea id="msg-${i}" readonly>${esc(g.message)}</textarea>
+    </div>`).join("");
+
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Send Itinerary</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,sans-serif;background:#fdf6ee;padding:24px 16px;max-width:600px;margin:0 auto}
+h1{font-size:1.3rem;color:#3d3225;margin-bottom:4px;text-align:center}
+.subtitle{text-align:center;color:#8b7355;font-size:.85rem;margin-bottom:24px}
+.card{background:#fffdf9;border:1px solid #e0d5c7;border-radius:8px;padding:16px;margin-bottom:12px}
+.guest-info{margin-bottom:10px}
+.guest-info strong{color:#3d3225;font-size:1rem}
+.phone{color:#8b7355;font-size:.85rem;margin-left:8px}
+.actions{display:flex;gap:8px;margin-bottom:10px}
+.actions button,.actions a{padding:8px 16px;border-radius:4px;font-size:.8rem;font-weight:500;cursor:pointer;text-decoration:none;text-align:center}
+.actions button{background:#3d3225;color:#fff;border:none}
+.actions button.done{background:#6b8f5e}
+.actions a{background:#25d366;color:#fff}
+textarea{width:100%;height:0;opacity:0;overflow:hidden;border:none;resize:none;transition:height .2s,opacity .2s}
+textarea.show{height:120px;opacity:1;border:1px solid #e0d5c7;border-radius:4px;padding:8px;font-size:.75rem;margin-top:8px}
+.count{text-align:center;color:#b0a28e;font-size:.75rem;margin-top:16px}
+</style></head><body>
+<h1>Wedding Itinerary Sender</h1>
+<p class="subtitle">${guests.length} guest${guests.length === 1 ? "" : "s"} to message</p>
+${rows}
+<p class="count">Copy message → Open chat → Paste → Send</p>
+<script>
+function copyMsg(i){
+  const ta=document.getElementById("msg-"+i);
+  ta.classList.add("show");
+  navigator.clipboard.writeText(ta.value).then(()=>{
+    const btn=document.getElementById("copy-"+i);
+    btn.textContent="Copied!";
+    btn.classList.add("done");
+    setTimeout(()=>{btn.textContent="Copy Message";btn.classList.remove("done")},2000);
+  });
+}
+</script></body></html>`;
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 }
 
 function corsHeaders() {
