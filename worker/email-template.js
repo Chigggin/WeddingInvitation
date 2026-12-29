@@ -1,8 +1,11 @@
-export function itineraryMessage(guestName) {
+export function itineraryMessage(guestName, guestNames) {
+  const party = guestNames && guestNames.length
+    ? "\n👥 *Your Party:* " + guestNames.join(", ")
+    : "";
   return `💒 *Daniel & Michelle's Wedding*
 ━━━━━━━━━━━━━━━━━━
 
-Dear ${guestName},
+Dear ${guestName}${guestNames && guestNames.length ? " & friends" : ""},${party}
 
 Thank you for joining us on our special day! Here's the itinerary so you know exactly when to laugh, cry, and eat. 🥲
 

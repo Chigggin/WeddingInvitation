@@ -82,7 +82,8 @@ async function handleWhatsAppLinks(request, env) {
   const rsvps = await env.RSVPS.get("all", { type: "json" }) || [];
   const guests = rsvps.filter(g => g.phone).map(g => {
     const num = g.phone.replace(/^\+/, "");
-    return { name: g.name, phone: g.phone, num, message: itineraryMessage(g.name) };
+    const names = g.guestNames || [];
+    return { name: g.name, phone: g.phone, num, guestNames: names, message: itineraryMessage(g.name, names) };
   });
 
   if (url.searchParams.get("format") === "html") {
@@ -102,6 +103,7 @@ function sendPage(guests) {
       <div class="guest-info">
         <strong>${esc(g.name)}</strong>
         <span class="phone">+${esc(g.num)}</span>
+        ${g.guestNames.length ? '<div class="party">With: ' + g.guestNames.map(n => esc(n)).join(", ") + '</div>' : ''}
       </div>
       <div class="actions">
         <button onclick="copyMsg(${i})" id="copy-${i}">Copy Message</button>
@@ -122,6 +124,7 @@ h1{font-size:1.3rem;color:#3d3225;margin-bottom:4px;text-align:center}
 .guest-info{margin-bottom:10px}
 .guest-info strong{color:#3d3225;font-size:1rem}
 .phone{color:#8b7355;font-size:.85rem;margin-left:8px}
+.party{color:#6b5d4f;font-size:.8rem;margin-top:4px;font-style:italic}
 .actions{display:flex;gap:8px;margin-bottom:10px}
 .actions button,.actions a{padding:8px 16px;border-radius:4px;font-size:.8rem;font-weight:500;cursor:pointer;text-decoration:none;text-align:center}
 .actions button{background:#3d3225;color:#fff;border:none}
