@@ -16,20 +16,28 @@ export default {
     }
 
     try {
-      const { name, pax } = await request.json();
+      const { name, email, pax } = await request.json();
       if (!name || typeof name !== "string" || name.trim().length === 0) {
         return new Response(JSON.stringify({ error: "Name required" }), {
           status: 400,
           headers: { "Content-Type": "application/json", ...corsHeaders() }
         });
       }
+      if (!email || typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return new Response(JSON.stringify({ error: "Valid email required" }), {
+          status: 400,
+          headers: { "Content-Type": "application/json", ...corsHeaders() }
+        });
+      }
 
       const sanitized = name.trim().slice(0, 200);
+      const sanitizedEmail = email.trim().toLowerCase().slice(0, 320);
       const guestCount = Math.min(Math.max(parseInt(pax) || 1, 1), 20);
 
       const existing = await env.RSVPS.get("all", { type: "json" }) || [];
       existing.push({
         name: sanitized,
+        email: sanitizedEmail,
         pax: guestCount,
         timestamp: new Date().toISOString()
       });
