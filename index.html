@@ -60,7 +60,8 @@
 
         <div class="divider reveal">&#8226; &#8226; &#8226;</div>
 
-        <p class="rsvp-heading reveal">Can You Make It?</p>
+        <p class="rsvp-heading reveal">Let us save a seat for you!</p>
+        <p class="rsvp-deadline reveal">RSVP by 28 Feb 2027 — after that, you makan at home</p>
 
         <div id="rsvp-form" class="rsvp-form reveal">
             <input
@@ -103,6 +104,7 @@
                 <button class="pax-btn" onclick="adjustPax(1)">+</button>
             </div>
             <p class="pax-subtext" id="pax-subtext">additional guests</p>
+            <div id="guest-names-container"></div>
             <button id="rsvp-btn" class="rsvp-btn" onclick="submitRSVP()">
                 Count Me In!
             </button>
@@ -121,6 +123,42 @@
             document.getElementById("pax-display").textContent = paxCount;
             const subtext = document.getElementById("pax-subtext");
             subtext.textContent = paxCount === 1 ? "additional guest" : "additional guests";
+
+            const prefixes = [
+                "Aaand...", "Plus one more!", "The more the merrier —",
+                "Who else ah?", "Wah, big group!", "Okay okay, who else?",
+                "Some more?!", "Bringing the whole kampung ah?",
+                "Still got space lah —", "Walao, how many?",
+                "Ya ya, who else?", "Jio everyone is it?",
+                "Next one!", "Confirm plus chop —",
+                "Last one... right?", "Aiyoh, another one!",
+                "Cannot stop, won't stop —", "One more for the road —",
+                "Keep 'em coming!", "Sure anot, got more?"
+            ];
+
+            const container = document.getElementById("guest-names-container");
+            const existing = container.querySelectorAll(".extra-guest-row");
+            if (existing.length < paxCount) {
+                for (let i = existing.length; i < paxCount; i++) {
+                    const row = document.createElement("div");
+                    row.className = "extra-guest-row";
+                    const label = document.createElement("p");
+                    label.className = "extra-guest-label";
+                    label.textContent = prefixes[i % prefixes.length];
+                    const input = document.createElement("input");
+                    input.type = "text";
+                    input.className = "rsvp-input extra-guest-input";
+                    input.placeholder = "Guest " + (i + 1) + " full name";
+                    input.addEventListener("keydown", (e) => { if (e.key === "Enter") e.preventDefault(); });
+                    row.appendChild(label);
+                    row.appendChild(input);
+                    container.appendChild(row);
+                }
+            } else {
+                while (container.children.length > paxCount) {
+                    container.removeChild(container.lastChild);
+                }
+            }
         }
 
         function openEnvelope() {
@@ -396,6 +434,8 @@
             const rawPhone   = phoneInput.value.trim().replace(/[\s\-()]/g, "");
             const phone      = codeSelect.value + rawPhone;
             const pax        = paxCount + 1;
+            const guestInputs = [...document.querySelectorAll(".extra-guest-input")];
+            const guestNames  = guestInputs.map(el => el.value.trim());
 
             if (!name) {
                 status.textContent = "Please enter your name.";
@@ -404,6 +444,11 @@
             }
             if (!rawPhone || !/^\d{6,15}$/.test(rawPhone)) {
                 status.textContent = "Please enter a valid phone number.";
+                status.className   = "rsvp-status error";
+                return;
+            }
+            if (guestInputs.length > 0 && guestNames.some(n => !n)) {
+                status.textContent = "Eh, don't forget your friends' names!";
                 status.className   = "rsvp-status error";
                 return;
             }
@@ -426,7 +471,7 @@
                 const res = await fetch(WORKER_URL, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ name, phone, pax })
+                    body: JSON.stringify({ name, phone, pax, guestNames })
                 });
 
                 clearInterval(msgInterval);
@@ -439,6 +484,7 @@
                 nameInput.disabled  = true;
                 phoneInput.disabled = true;
                 codeSelect.disabled = true;
+                document.querySelectorAll(".extra-guest-input").forEach(el => el.disabled = true);
                 document.querySelectorAll(".pax-btn").forEach(b => b.disabled = true);
 
             } catch (err) {

@@ -356,7 +356,43 @@ body {
     font-weight: 300;
     font-style: italic;
     color: #8b7355;
+    margin-bottom: 0.4rem;
+}
+
+.rsvp-deadline {
+    font-family: 'Lora', serif;
+    font-size: 0.85rem;
+    font-style: italic;
+    color: #b0a28e;
     margin-bottom: 1.2rem;
+}
+
+#guest-names-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 0.8rem;
+}
+
+#guest-names-container:empty {
+    margin-bottom: 0;
+}
+
+.extra-guest-row {
+    display: flex;
+    flex-direction: column;
+}
+
+.extra-guest-label {
+    font-family: 'Lora', serif;
+    font-size: 0.8rem;
+    font-style: italic;
+    color: #b0a28e;
+    margin-bottom: 0.3rem;
+}
+
+.extra-guest-input {
+    margin-bottom: 0;
 }
 
 .rsvp-form {

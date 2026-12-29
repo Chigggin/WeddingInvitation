@@ -24,7 +24,7 @@ export default {
     }
 
     try {
-      const { name, phone, pax } = await request.json();
+      const { name, phone, pax, guestNames } = await request.json();
       if (!name || typeof name !== "string" || name.trim().length === 0) {
         return new Response(JSON.stringify({ error: "Name required" }), {
           status: 400,
@@ -43,10 +43,15 @@ export default {
       const guestCount = Math.min(Math.max(parseInt(pax) || 1, 1), 20);
 
       const existing = await env.RSVPS.get("all", { type: "json" }) || [];
+      const sanitizedGuests = Array.isArray(guestNames)
+        ? guestNames.map(n => String(n).trim().slice(0, 200)).filter(Boolean)
+        : [];
+
       existing.push({
         name: sanitized,
         phone: sanitizedPhone,
         pax: guestCount,
+        guestNames: sanitizedGuests,
         timestamp: new Date().toISOString()
       });
       await env.RSVPS.put("all", JSON.stringify(existing));
