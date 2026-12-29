@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="style.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lora:ital,wght@0,400;0,500;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
 </head>
 <body>
     <canvas id="petals-canvas"></canvas>
@@ -104,7 +104,7 @@
             </div>
             <p class="pax-subtext" id="pax-subtext">additional guests</p>
             <button id="rsvp-btn" class="rsvp-btn" onclick="submitRSVP()">
-                Accept with Pleasure
+                Count Me In!
             </button>
             <p id="rsvp-status" class="rsvp-status"></p>
         </div>
@@ -435,7 +435,7 @@
                 launchBirdAnimation();
                 status.textContent = "Thank you! We look forward to sharing our special day with you!";
                 status.className   = "rsvp-status success";
-                btn.textContent    = "RSVP Received ✓";
+                btn.textContent    = "You're In! ✓";
                 nameInput.disabled  = true;
                 phoneInput.disabled = true;
                 codeSelect.disabled = true;
@@ -447,7 +447,7 @@
                 status.textContent = "Something went wrong. Please try again.";
                 status.className   = "rsvp-status error";
                 btn.disabled       = false;
-                btn.textContent    = "Accept with Pleasure";
+                btn.textContent    = "Count Me In!";
             }
         }
 

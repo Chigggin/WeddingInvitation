@@ -68,10 +68,9 @@ body {
     border: 1px solid #d4c5a9;
     border-radius: 4px 4px 0 0;
     transform-origin: top center;
-    z-index: 2;
-    clip-path: polygon(0 0, 100% 0, 50% 80%);
+    clip-path: polygon(0 0, 100% 0, 50% 50%);
     transition: transform 0.8s ease, opacity 0.6s 0.6s ease;
-	z-index: 5
+    z-index: 4;
 }
 
 .envelope.opened .envelope-flap {
@@ -118,7 +117,7 @@ body {
 }
 
 .envelope-subtext {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: 'Playfair Display', serif;
     font-size: 0.9rem;
     font-weight: 600;
     letter-spacing: 0.3em;
@@ -127,7 +126,7 @@ body {
 }
 
 .envelope-text {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: 'Playfair Display', serif;
     font-size: 1.4rem;
     font-style: italic;
     color: #3d3225;
@@ -258,8 +257,8 @@ body {
 .bottom-ornament { margin-top: 2rem; }
 
 .prelude {
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 300;
+    font-family: 'Lora', serif;
+    font-weight: 400;
     font-size: 0.8rem;
     letter-spacing: 0.25em;
     text-transform: uppercase;
@@ -269,7 +268,7 @@ body {
 
 /* ---- Gold shimmer names ---- */
 .names {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: 'Playfair Display', serif;
     font-weight: 300;
     color: #3d3225;
     margin-bottom: 1.5rem;
@@ -311,7 +310,7 @@ body {
 }
 
 .invite-line {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: 'Lora', serif;
     font-size: 1.15rem;
     font-weight: 400;
     font-style: italic;
@@ -337,24 +336,23 @@ body {
 
 .detail-label {
     display: block;
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 400;
-    font-size: 1.25rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
+    font-family: 'Lora', serif;
+    font-weight: 500;
+    font-size: 1.2rem;
+    letter-spacing: 0.05em;
     color: #3d3225;
 }
 
 .detail-value {
     display: block;
-    font-family: 'Cormorant Garamond', serif;
+    font-family: 'Lora', serif;
     font-size: 1.25rem;
     color: #8b7355;
     margin-top: 0.15rem;
 }
 
 .rsvp-heading {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: 'Playfair Display', serif;
     font-size: 1.5rem;
     font-weight: 300;
     font-style: italic;
@@ -433,7 +431,7 @@ body {
 
 /* Pax selector */
 .pax-label {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: 'Lora', serif;
     font-size: 1rem;
     font-style: italic;
     color: #8b7355;
@@ -475,7 +473,7 @@ body {
 }
 
 .pax-display {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: 'Playfair Display', serif;
     font-size: 2rem;
     font-weight: 600;
     color: #3d3225;
@@ -544,7 +542,7 @@ body {
 /* ---- RSVP Status ---- */
 .rsvp-status {
     margin-top: 1rem;
-    font-family: 'Cormorant Garamond', serif;
+    font-family: 'Lora', serif;
     font-size: 1rem;
     font-style: italic;
     min-height: 1.4em;
