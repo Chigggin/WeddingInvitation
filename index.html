@@ -63,13 +63,32 @@
                 placeholder="Your Full Name"
                 autocomplete="name"
             />
-            <input
-                type="email"
-                id="guest-email"
-                class="rsvp-input"
-                placeholder="Your Email Address"
-                autocomplete="email"
-            />
+            <div class="phone-row">
+                <select id="country-code" class="rsvp-select">
+                    <option value="65">🇸🇬 +65</option>
+                    <option value="60">🇲🇾 +60</option>
+                    <option value="62">🇮🇩 +62</option>
+                    <option value="63">🇵🇭 +63</option>
+                    <option value="66">🇹🇭 +66</option>
+                    <option value="84">🇻🇳 +84</option>
+                    <option value="91">🇮🇳 +91</option>
+                    <option value="86">🇨🇳 +86</option>
+                    <option value="82">🇰🇷 +82</option>
+                    <option value="81">🇯🇵 +81</option>
+                    <option value="852">🇭🇰 +852</option>
+                    <option value="886">🇹🇼 +886</option>
+                    <option value="61">🇦🇺 +61</option>
+                    <option value="44">🇬🇧 +44</option>
+                    <option value="1">🇺🇸 +1</option>
+                </select>
+                <input
+                    type="tel"
+                    id="guest-phone"
+                    class="rsvp-input phone-input"
+                    placeholder="e.g. 91234567"
+                    autocomplete="tel"
+                />
+            </div>
             <p class="pax-label" id="pax-label">accompanied by</p>
             <div class="pax-row">
                 <button class="pax-btn" onclick="adjustPax(-1)">−</button>
@@ -362,11 +381,13 @@
 
         async function submitRSVP() {
             const nameInput  = document.getElementById("guest-name");
-            const emailInput = document.getElementById("guest-email");
+            const phoneInput = document.getElementById("guest-phone");
+            const codeSelect = document.getElementById("country-code");
             const status     = document.getElementById("rsvp-status");
             const btn        = document.getElementById("rsvp-btn");
             const name       = nameInput.value.trim();
-            const email      = emailInput.value.trim();
+            const rawPhone   = phoneInput.value.trim().replace(/[\s\-()]/g, "");
+            const phone      = codeSelect.value + rawPhone;
             const pax        = paxCount + 1;
 
             if (!name) {
@@ -374,8 +395,8 @@
                 status.className   = "rsvp-status error";
                 return;
             }
-            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                status.textContent = "Please enter a valid email address.";
+            if (!rawPhone || !/^\d{6,15}$/.test(rawPhone)) {
+                status.textContent = "Please enter a valid phone number.";
                 status.className   = "rsvp-status error";
                 return;
             }
@@ -398,7 +419,7 @@
                 const res = await fetch(WORKER_URL, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ name, email, pax })
+                    body: JSON.stringify({ name, phone, pax })
                 });
 
                 clearInterval(msgInterval);
@@ -409,7 +430,8 @@
                 status.className   = "rsvp-status success";
                 btn.textContent    = "RSVP Received ✓";
                 nameInput.disabled  = true;
-                emailInput.disabled = true;
+                phoneInput.disabled = true;
+                codeSelect.disabled = true;
                 document.querySelectorAll(".pax-btn").forEach(b => b.disabled = true);
 
             } catch (err) {
@@ -425,7 +447,7 @@
         document.getElementById("guest-name").addEventListener("keydown", (e) => {
             if (e.key === "Enter") e.preventDefault();
         });
-        document.getElementById("guest-email").addEventListener("keydown", (e) => {
+        document.getElementById("guest-phone").addEventListener("keydown", (e) => {
             if (e.key === "Enter") e.preventDefault();
         });
 

@@ -336,6 +336,40 @@ body {
     margin-bottom: 0.8rem;
 }
 
+.phone-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 0.8rem;
+}
+
+.phone-row .phone-input {
+    flex: 1;
+    margin-bottom: 0;
+}
+
+.rsvp-select {
+    padding: 0.75rem 0.5rem;
+    border: 1px solid #ddd3c5;
+    border-radius: 3px;
+    background: #fffdf9;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 300;
+    color: #3d3225;
+    outline: none;
+    transition: border-color 0.3s;
+    cursor: pointer;
+}
+
+.rsvp-select:focus {
+    border-color: #c9b99a;
+}
+
+.rsvp-select:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
 .rsvp-input:focus {
     border-color: #c9b99a;
 }
